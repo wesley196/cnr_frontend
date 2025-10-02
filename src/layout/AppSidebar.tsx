@@ -11,12 +11,10 @@ import {
   ListIcon,
   PageIcon,
   PieChartIcon,
-  PlugInIcon,
   TableIcon,
   UserCircleIcon,
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
-import SidebarWidget from "./SidebarWidget";
 
 type NavItem = {
   name: string;
@@ -47,9 +45,20 @@ const navItems: NavItem[] = [
     subItems: [{ name: "Form Elements", path: "form-elements", pro: false }],
   },
   {
-    name: "Tables",
+    name: "Données",
     icon: <TableIcon />,
-    subItems: [{ name: "Basic Tables", path: "basic-tables", pro: false }],
+    subItems: [
+      { name: "Listes de données", path: "Items", pro: false },
+      { name: "Ajouter", path: "dashboard", pro: false },
+             ],
+  },
+    {
+    name: "Utilisateurs",
+    icon: <TableIcon />,
+    subItems: [
+      { name: "Listes d'utilisateurs", path: "Users", pro: false },
+      { name: "Ajouter", path: "dashboard", pro: false },
+             ],
   },
   {
     name: "Pages",
@@ -82,14 +91,14 @@ const othersItems: NavItem[] = [
       { name: "Videos", path: "videos", pro: false },
     ],
   },
-  {
-    icon: <PlugInIcon />,
-    name: "Authentication",
-    subItems: [
-      { name: "Sign In", path: "signin", pro: false },
-      { name: "Sign Up", path: "signup", pro: false },
-    ],
-  },
+  // {
+  //   icon: <PlugInIcon />,
+  //   name: "Authentication",
+  //   subItems: [
+  //     { name: "Sign In", path: "signin", pro: false },
+  //     { name: "Sign Up", path: "signup", pro: false },
+  //   ],
+  // },
 ];
 
 const AppSidebar: React.FC = () => {
@@ -303,33 +312,40 @@ const AppSidebar: React.FC = () => {
           !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
         }`}
       >
-        <Link to="/TailAdmin/">
-          {isExpanded || isHovered || isMobileOpen ? (
-            <>
-              <img
-                className="dark:hidden"
-                src="images/logo/logo.svg"
-                alt="Logo"
-                width={150}
-                height={40}
-              />
-              <img
-                className="hidden dark:block"
-                src="./images/logo/logo-dark.svg"
-                alt="Logo"
-                width={150}
-                height={40}
-              />
-            </>
-          ) : (
-            <img
-              src="./images/logo/logo-icon.svg"
-              alt="Logo"
-              width={32}
-              height={32}
-            />
-          )}
-        </Link>
+        {(() => {
+          const base = (import.meta as any).env?.BASE_URL || import.meta.env.BASE_URL || '/';
+          const logo = `${base}images/logo/cnr.png`;
+          const icon = `${base}images/logo/logo-icon.svg`;
+          return (
+            <Link to="/TailAdmin/" aria-label="Accueil">
+              {isExpanded || isHovered || isMobileOpen ? (
+                <>
+                  <img
+                    className="dark:hidden w-[200px]"
+                    src={logo}
+                    alt="CNR"
+                    width={200}
+                    height={20}
+                  />
+                  <img
+                    className="hidden dark:block w-[200px]"
+                    src={logo}
+                    alt="CNR"
+                    width={200}
+                    height={20}
+                  />
+                </>
+              ) : (
+                <img
+                  src={icon}
+                  alt="Logo"
+                  width={32}
+                  height={32}
+                />
+              )}
+            </Link>
+          )
+        })()}
       </div>
       <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
         <nav className="mb-6">

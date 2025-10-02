@@ -5,8 +5,38 @@ import {
   GroupIcon,
 } from "../../icons";
 import Badge from "../ui/badge/Badge";
+import { useEffect, useState } from "react";
 
 export default function EcommerceMetrics() {
+  const [refugeeCount, setRefugeeCount] = useState<number | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let aborted = false;
+    async function load() {
+      try {
+        setLoading(true);
+        const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3333';
+        const res = await fetch(`${base}/refugees/count`, { credentials: 'include' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        if (!aborted) {
+          // Format attendu: { success: true, data: { count } }
+          setRefugeeCount(json?.data?.count ?? 0);
+        }
+      } catch (e: any) {
+        if (!aborted) setError(e.message || 'Erreur chargement');
+      } finally {
+        if (!aborted) setLoading(false);
+      }
+    }
+    load();
+    return () => { aborted = true; };
+  }, []);
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
       {/* <!-- Metric Item Start --> */}
@@ -18,15 +48,20 @@ export default function EcommerceMetrics() {
         <div className="flex items-end justify-between mt-5">
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Customers
+              Réfugiés
             </span>
-            <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90">
-              3,782
+            <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90 min-h-6">
+              {loading && '...'}
+              {!loading && error && (
+                <span className="text-error-500" title={error}>—</span>
+              )}
+              {!loading && !error && refugeeCount !== null && refugeeCount.toLocaleString()}
             </h4>
           </div>
           <Badge color="success">
             <ArrowUpIcon />
-            11.01%
+            {/* Placeholder de variation, à remplacer par un calcul réel ultérieurement */}
+            +0%
           </Badge>
         </div>
       </div>

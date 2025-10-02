@@ -83,18 +83,28 @@ const AppHeader: React.FC = () => {
             {/* Cross Icon */}
           </button>
 
-          <Link to="/" className="lg:hidden">
-            <img
-              className="dark:hidden"
-              src="images/logo/logo.svg"
-              alt="Logo"
-            />
-            <img
-              className="hidden dark:block"
-              src="./images/logo/logo-dark.svg"
-              alt="Logo"
-            />
-          </Link>
+          {(() => {
+            const base = (import.meta as any).env?.BASE_URL || import.meta.env.BASE_URL || '/';
+            const logo = `${base}images/logo/cnr.png`;
+            return (
+              <Link to="/TailAdmin/" className="lg:hidden" aria-label="Accueil">
+                <img
+                  className="dark:hidden w-[160px] h-auto"
+                  src={logo}
+                  alt="CNR"
+                  width={160}
+                  height={40}
+                />
+                <img
+                  className="hidden dark:block w-[160px] h-auto"
+                  src={logo}
+                  alt="CNR"
+                  width={160}
+                  height={40}
+                />
+              </Link>
+            );
+          })()}
 
           <button
             onClick={toggleApplicationMenu}

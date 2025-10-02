@@ -12,12 +12,17 @@ import Buttons from "./pages/UiElements/Buttons";
 import LineChart from "./pages/Charts/LineChart";
 import BarChart from "./pages/Charts/BarChart";
 import Calendar from "./pages/Calendar";
-import BasicTables from "./pages/Tables/BasicTables";
+import BasicTables from "./pages/Tables/Items";
+import BasicTablesOne from "./pages/Tables/BasicTables";
 import FormElements from "./pages/Forms/FormElements";
 import Blank from "./pages/Blank";
 import AppLayout from "./layout/AppLayout";
 import { ScrollToTop } from "./components/common/ScrollToTop";
 import Home from "./pages/Dashboard/Home";
+import BackendTest from "./pages/OtherPage/BackendTest";
+import RequireAuth from "./components/auth/RequireAuth";
+import ItemRefugeesPage from "./pages/Tables/ItemRefugees";
+import UserPages from "./pages/Users/User";
 
 export default function App() {
   return (
@@ -25,20 +30,33 @@ export default function App() {
       <Router>
         <ScrollToTop />
         <Routes>
-          {/* Dashboard Layout */}
-          <Route path="/TailAdmin/" element={<AppLayout />}>
+          {/* Dashboard Layout (protected) */}
+          <Route
+            path="/TailAdmin/"
+            element={
+              <RequireAuth>
+                <AppLayout />
+              </RequireAuth>
+            }
+          >
             <Route index element={<Home />} />
 
             {/* Others Page */}
             <Route path="profile" element={<UserProfiles />} />
             <Route path="calendar" element={<Calendar />} />
             <Route path="blank" element={<Blank />} />
+            <Route path="backend-test" element={<BackendTest />} />
 
             {/* Forms */}
             <Route path="form-elements" element={<FormElements />} />
 
             {/* Tables */}
-            <Route path="basic-tables" element={<BasicTables />} />
+            <Route path="Items" element={<BasicTables />} />
+            <Route path="Itemss" element={<BasicTablesOne />} />
+            <Route path="items/:id" element={<ItemRefugeesPage />} />
+
+            {/* Users */}
+            <Route path="Users" element={<UserPages />} />
 
             {/* Ui Elements */}
             <Route path="alerts" element={<Alerts />} />
@@ -53,7 +71,7 @@ export default function App() {
             <Route path="bar-chart" element={<BarChart />} />
           </Route>
 
-          {/* Auth Layout */}
+          {/* Auth Layout (public) */}
           <Route path="/TailAdmin/signin" element={<SignIn />} />
           <Route path="/TailAdmin/signup" element={<SignUp />} />
 

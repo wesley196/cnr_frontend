@@ -28,7 +28,8 @@ export default {
         current: "currentColor",
         transparent: "transparent",
         white: "#FFFFFF",
-        black: "#101828",
+  // Noir global utilisé (anciennement #101828, 000000) -> vrai noir
+       black: "#101828",
         brand: {
           25: "#F2F7FF",
           50: "#ECF3FF",
@@ -58,19 +59,19 @@ export default {
           950: "#062C41",
         },
         gray: {
-          dark: "#1A2231",
+          dark: "#121212", // fond secondaire (widgets) en mode sombre
           25: "#FCFCFD",
           50: "#F9FAFB",
           100: "#F2F4F7",
-          200: "#E4E7EC",
+            200: "#E4E7EC",
           300: "#D0D5DD",
           400: "#98A2B3",
           500: "#667085",
           600: "#475467",
-          700: "#344054",
-          800: "#1D2939",
-          900: "#101828",
-          950: "#0C111D",
+          700: "#2A2A2A", // un peu plus neutre (ex-344054)
+          800: "#181818", // surface (cartes)
+          900: "#0D0D0D", // background principal
+          950: "#000000", // true black accent / overlays
         },
         orange: {
           25: "#FFFAF5",

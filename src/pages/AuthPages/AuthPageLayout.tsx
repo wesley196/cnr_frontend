@@ -18,16 +18,24 @@ export default function AuthLayout({
             <GridShape />
             <div className="flex flex-col items-center max-w-xs">
               <Link to="/" className="block mb-4">
-                <img
-                  width={231}
-                  height={48}
-                  src="images/logo/auth-logo.svg"
-                  alt="Logo"
-                />
+                {(() => {
+                  const base = (import.meta as any).env?.BASE_URL || import.meta.env.BASE_URL || '/';
+                  const logo = `${base}images/logo/cnr.png`;
+                  return (
+                    <>  
+                      <img
+                        src={logo}
+                        alt="CNR"
+                        width={231}
+                        height={50}
+                      />
+                    </>
+                  )
+                })()}
               </Link>
-              <p className="text-center text-gray-400 dark:text-white/60">
+              {/* <p className="text-center text-gray-400 dark:text-white/60">
                 Free and Open-Source Tailwind CSS Admin Dashboard Template
-              </p>
+              </p> */}
             </div>
           </div>
         </div>

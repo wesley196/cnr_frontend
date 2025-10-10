@@ -1,34 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '../ui/table';
 import { Link } from 'react-router';
 import { useModal } from '../../hooks/useModal';
 import { Modal } from '../ui/modal';
 import Label from '../form/Label';
 import Input from '../form/input/InputField';
-import Select from '../form/Select';
 import Button from '../ui/button/Button';
+// types fournis par l'API si besoin ultérieurement
+import { useUsersList, useRoles, useCreateUser } from '../../hooks/useUsers';
 
-interface UserRow {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-  fullName?: string;
-  roleId?: number;
-  roleName?: string | null;
-  createdAt?: string;
-  created_at?: string;
-}
-
-interface RoleOption { id: number; name: string }
+// types centralisés via usersApi
 
 export default function UsersTable() {
-  const [users, setUsers] = useState<UserRow[]>([]);
-  const [roles, setRoles] = useState<RoleOption[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data: users = [], isLoading: loading, error } = useUsersList();
+  const { data: roles = [] } = useRoles();
   const { isOpen, openModal, closeModal } = useModal(false);
-  const [formName, setFormName] = useState('');
   const [formFirstName, setFormFirstName] = useState('');
   const [formLastName, setFormLastName] = useState('');
   const [formEmail, setFormEmail] = useState('');
@@ -48,62 +34,27 @@ export default function UsersTable() {
     setFormSuccess(null);
   }
 
-  async function loadUsers() {
-    try {
-      setLoading(true);
-      const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3333';
-      const res = await fetch(`${base}/users`, { credentials: 'include' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      const list: UserRow[] = json?.data?.users || [];
-      setUsers(list);
-    } catch (e: any) {
-      setError(e.message || 'Erreur lors du chargement');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function loadRoles() {
-    try {
-      const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3333';
-      const res = await fetch(`${base}/roles`, { credentials: 'include' });
-      if (!res.ok) return;
-      const json = await res.json();
-      const list: RoleOption[] = json?.data?.roles || [];
-      setRoles(list);
-    } catch {}
-  }
-
-  useEffect(() => { (async () => { await loadUsers(); await loadRoles(); })(); }, []);
+  // Les listes sont gérées par React Query, plus besoin de useEffect dédié
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError(null); setFormSuccess(null);
-    if (!formFirstName.trim() || formFirstName.trim().length < 2) { setFormError('Nom trop court (min 2).'); return; }
-    // if (!formLastName.trim() || formLastName.trim().length < 2) { setFormError('Prénom trop court (min 2).'); return; }
+  if (!formFirstName.trim() || formFirstName.trim().length < 2) { setFormError('Prénom trop court (min 2).'); return; }
+  if (!formLastName.trim() || formLastName.trim().length < 2) { setFormError('Nom trop court (min 2).'); return; }
     if (!formEmail.trim() || formEmail.trim().length < 5) { setFormError('Email trop court (min 5).'); return; }
     if (!formPassword.trim() || formPassword.trim().length < 5) { setFormError('Mot de passe trop court (min 5).'); return; }
     if (!selectedRoleId) { setFormError('Sélectionne un rôle.'); return; }
     try {
       setSubmitting(true);
-      const base = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3333';
-      const res = await fetch(`${base}/users`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ firstName: formFirstName.trim(), lastName: formLastName.trim(), email: formEmail.trim(), password: formPassword.trim(), roleId: selectedRoleId })
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.success) {
-        if (json?.errors) {
-          const first = json.errors[0]
-          throw new Error(first?.message || 'Échec de la création');
-        }
-        throw new Error(json?.error || 'Échec de la création');
-      }
+      const createUser = useCreateUser();
+      await createUser.mutateAsync({
+        firstName: formFirstName.trim(),
+        lastName: formLastName.trim(),
+        email: formEmail.trim(),
+        password: formPassword.trim(),
+        roleId: Number(selectedRoleId),
+      })
       setFormSuccess('Utilisateur créé avec succès.');
-      await loadUsers();
       setTimeout(() => { closeModal(); resetForm(); }, 800);
     } catch (err: any) {
       setFormError(err.message || 'Erreur inconnue');
@@ -118,7 +69,7 @@ export default function UsersTable() {
         <div className="flex items-center gap-3">
           <h3 className="font-semibold text-gray-800 dark:text-white/90 text-theme-sm">Utilisateurs</h3>
           {loading && <span className="text-theme-xs text-gray-500">Chargement...</span>}
-          {!loading && error && <span className="text-theme-xs text-error-500">{error}</span>}
+          {!loading && error && <span className="text-theme-xs text-error-500">{(error as any)?.message || 'Erreur'}</span>}
           {!loading && !error && (
             <span className="text-theme-xs text-gray-500">{users.length} comptes</span>
           )}
@@ -174,8 +125,12 @@ export default function UsersTable() {
           </div>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <Label>Prenom <span className="text-error-500">*</span></Label>
-              <Input value={formFirstName} onChange={e => setFormFirstName(e.target.value)} placeholder="Prenom" />
+              <Label>Prénom <span className="text-error-500">*</span></Label>
+              <Input value={formFirstName} onChange={e => setFormFirstName(e.target.value)} placeholder="Prénom" />
+            </div>
+            <div>
+              <Label>Nom <span className="text-error-500">*</span></Label>
+              <Input value={formLastName} onChange={e => setFormLastName(e.target.value)} placeholder="Nom" />
             </div>
             <div>
               <Label>Email <span className="text-error-500">*</span></Label>
@@ -183,7 +138,7 @@ export default function UsersTable() {
             </div>
              <div>
               <Label>Mot de passe <span className="text-error-500">*</span></Label>
-              <Input value={formPassword} onChange={e => setFormPassword(e.target.value)} placeholder="Mot de passe" />
+              <Input type="password" value={formPassword} onChange={e => setFormPassword(e.target.value)} placeholder="Mot de passe" />
             </div>
             <div>
               <Label>Rôle <span className="text-error-500">*</span></Label>

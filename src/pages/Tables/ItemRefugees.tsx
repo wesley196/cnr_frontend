@@ -138,6 +138,11 @@ export default function ItemRefugeesPage() {
   // Row numbering
   function rowNumber(idx:number){ return (page - 1) * perPage + idx + 1; }
 
+  // Enums côté frontend (doivent matcher le backend)
+  const SEX_OPTIONS = ['Femme', 'Homme'] as const
+  const MARITAL_OPTIONS = ['Marié(e)', 'Séparé(e)/Divorcé(e)', 'Veuf(ve)'] as const
+  const YES_NO_OPTIONS = ['Oui', 'Non'] as const
+
   // Handle create refugee linked to this item
   async function handleCreate(e:React.FormEvent){
     e.preventDefault(); setCreateError(null); setCreateSuccess(null);
@@ -316,7 +321,36 @@ export default function ItemRefugeesPage() {
             {visibleFields.map(f => (
               <div key={f} className="flex flex-col gap-1.5">
                 <Label className="capitalize text-[11px] font-medium tracking-wide text-gray-700 dark:text-gray-300">{f}</Label>
-                <Input value={formValues[f] || ''} onChange={e => handleFieldChange(f, e.target.value)} placeholder={f} className="h-9 text-sm" />
+                {f === 'sex' ? (
+                  <select
+                    value={formValues[f] || ''}
+                    onChange={e => handleFieldChange(f, e.target.value)}
+                    className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  >
+                    <option value="">—</option>
+                    {SEX_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  </select>
+                ) : f === 'maritalStatus' ? (
+                  <select
+                    value={formValues[f] || ''}
+                    onChange={e => handleFieldChange(f, e.target.value)}
+                    className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  >
+                    <option value="">—</option>
+                    {MARITAL_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  </select>
+                ) : ['children0To11','chiefHasDisability','chiefPregnant','chiefBreastfeeding','membersWithChronicOrDisability','roofLeaks','roofCollapseRisk','wallCollapseRisk','foundationCollapseRisk'].includes(f) ? (
+                  <select
+                    value={formValues[f] || ''}
+                    onChange={e => handleFieldChange(f, e.target.value)}
+                    className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  >
+                    <option value="">—</option>
+                    {YES_NO_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  </select>
+                ) : (
+                  <Input value={formValues[f] || ''} onChange={e => handleFieldChange(f, e.target.value)} placeholder={f} className="h-9 text-sm" />
+                )}
               </div>
             ))}
           </form>
@@ -348,7 +382,36 @@ export default function ItemRefugeesPage() {
               {visibleFields.map(f => (
                 <div key={f} className="flex flex-col gap-1.5">
                   <Label className="capitalize text-[11px] font-medium tracking-wide text-gray-700 dark:text-gray-300">{f}</Label>
-                  <Input value={formValues[f] || ''} onChange={e => handleFieldChange(f, e.target.value)} placeholder={f} className="h-9 text-sm" />
+                  {f === 'sex' ? (
+                    <select
+                      value={formValues[f] || ''}
+                      onChange={e => handleFieldChange(f, e.target.value)}
+                      className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                    >
+                      <option value="">—</option>
+                      {SEX_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                    </select>
+                  ) : f === 'maritalStatus' ? (
+                    <select
+                      value={formValues[f] || ''}
+                      onChange={e => handleFieldChange(f, e.target.value)}
+                      className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                    >
+                      <option value="">—</option>
+                      {MARITAL_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                    </select>
+                  ) : ['children0To11','chiefHasDisability','chiefPregnant','chiefBreastfeeding','membersWithChronicOrDisability','roofLeaks','roofCollapseRisk','wallCollapseRisk','foundationCollapseRisk'].includes(f) ? (
+                    <select
+                      value={formValues[f] || ''}
+                      onChange={e => handleFieldChange(f, e.target.value)}
+                      className="h-9 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-700 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                    >
+                      <option value="">—</option>
+                      {YES_NO_OPTIONS.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                    </select>
+                  ) : (
+                    <Input value={formValues[f] || ''} onChange={e => handleFieldChange(f, e.target.value)} placeholder={f} className="h-9 text-sm" />
+                  )}
                 </div>
               ))}
             </form>
